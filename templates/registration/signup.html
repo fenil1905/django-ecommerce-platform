@@ -1,0 +1,26 @@
+{% extends "master.html" %}
+{% block body %}
+<section id="form" style="margin-left:30%"><!--form-->
+    <div class="container">
+        
+            <div class="col-sm-4 col-sm-offset-1">
+                <div class="login-form"><!--login form-->
+                    <h2>New User Sign Up</h2>
+                    <form method='post'>
+                        {% csrf_token %}
+                        {% for field in form %}
+                        {{ field.errors }}
+                        
+                        <p>{{ field }}</p>
+                         {% endfor %} 
+                         
+                         <button class="btn btn-default"  type="submit">sign up</button>   
+                        <span style="margin-left:80px">Already have an account?</span>
+                        <a href="{% url 'login' %}">Login</a>
+                        </form>
+
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

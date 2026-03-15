@@ -1,0 +1,80 @@
+{% extends "master.html" %}
+{% load carton_tags %}
+{% load custom_filters %}
+{% block body %}
+
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+              <li><a href="#">Home</a></li>
+              <li class="active">Shopping Cart</li>
+            </ol>
+        </div>
+        <div class="table-responsive cart_info">
+            <table class="table table-condensed">
+                <thead>
+                    <tr class="cart_menu">
+                        <td class="image">Item</td>
+                        <td class="description"></td>
+                        <td class="price">Price</td>
+                        <td class="quantity">Quantity</td>
+                        <td class="total">Total</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% get_cart as cart %}
+                    {% for item in cart.items %}
+                    <tr>
+                        <td class="cart_product">
+                            <a href=""><img src="{{item.product.image}}" alt=""></a>
+                        </td>
+                        <td class="cart_description">
+                            <h4><a href="">{{item.product.name}}</a></h4>
+                           
+                        </td>
+                        <td class="cart_price">
+                            <p>&#8377;{{item.price}} </p>
+                        </td>
+                        <td class="cart_quantity">
+                            <div class="cart_quantity_button">
+                                <a class="cart_quantity_up" href="{% url 'item_increment' item.product.pk %}"> + </a>
+                                <input class="cart_quantity_input" type="text" name="quantity" value="{{item.quantity}}" autocomplete="off" size="2">
+                                <a class="cart_quantity_down" href="{% url 'item_decrement' item.product.pk %}"> - </a>
+                            </div>
+                        </td>
+                        <td class="cart_total">
+                            <p class="cart_total_price">  {{ item.price|multiply:item.quantity }}</p>
+                        </td>
+                        <td class="cart_delete">
+                            <a class="cart_quantity_delete" href="{% url "item_clear" item.product.pk %}"><i class="fa fa-times"></i></a>
+                        </td>
+                    </tr>
+                    <a href="{% url 'cart_clear' %}">Clear Cart</a>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <td></td>
+                    <td></td>
+                    <td><hr>
+                        <h4>subtotal:</h4></td>
+                        <td></td>
+                        <td>
+                        <hr>
+                        <h3>{{cart_total_amount}}</h3>
+                    </td>
+                </tfoot>
+
+            </table>
+        </div>
+        <a href="/checkout_form">
+        <button class="btn btn-primary"  style="float:right">Checkout</button></a>
+    </div>
+</section>
+<br>
+
+
+
+
+{% endblock %}

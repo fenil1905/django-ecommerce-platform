@@ -1,0 +1,102 @@
+{% extends "master.html" %}
+
+{% block body %}
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+                <li><a href="#">Home</a></li>
+                <li class="active">Order</li>
+            </ol>
+        </div>
+        <div class="table-responsive cart_info">
+            {% if order %}
+                <table class="table table-condensed">
+                    <thead>
+                        <tr class="cart_menu">
+                            <td class="image">Item</td>
+                            <td class="description"></td>
+                            <td class="price">Price</td>
+                            <td class="quantity">Quantity</td>
+                            <td class="total">Total</td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in order %}
+                        <tr>
+                            <td class="cart_product">
+                                <a href="#"><img src="{{ i.image.url }}" alt=""></a>
+                            </td>
+                            <td class="cart_description">
+                                <h4><a href="{{ i.product }}">{{ i.product }}</a></h4>
+                            </td>
+                            <td class="cart_price">
+                                <p>{{ i.price }}</p>
+                            </td>
+                            <td class="cart_quantity">
+                                <p>{{ i.quantity }}</p>
+                            </td>
+                            <td class="cart_total">
+                                <p class="cart_total_price">{{ i.total }}</p>
+                            </td>
+                            <td class="cart_delete">
+                                <a class="cart_quantity_delete" href="#"><i class="fa fa-times"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Show total calculated from views.py -->
+                <h3>Total: ₹<span id="total-amount">{{ total_price }}</span></h3>
+
+                <button id="pay-now" class="btn btn-success">Pay Now</button>
+            {% else %}
+                <h3>Your order is empty.</h3>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Razorpay Script --><script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.getElementById('pay-now').addEventListener('click', function (e) {
+        e.preventDefault();
+    
+        fetch("{% url 'create_order' %}")  // Fetch the correct total amount from Django
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+    
+            var options = {
+                "key": "{{ 'rzp_test_PLuYowOoYOglL6' }}", // Get from Django settings
+                "amount": data.amount, 
+                "currency": "INR",
+                "name": "Your Store Name",
+                "description": "Purchase",
+                "order_id": data.id, 
+                "handler": function (response) {
+                    window.location.href = "{% url 'payment_success' %}?payment_id=" + response.razorpay_payment_id;
+                },
+                "prefill": {
+                    "name": "{{ user.first_name }}",
+                    "email": "{{ user.email }}"
+                },
+                "theme": {
+                    "color": "#3399cc"
+                }
+            };
+            var rzp = new Razorpay(options);
+            rzp.open();
+        })
+        .catch(error => {
+            alert("Error processing payment. Please try again.");
+        });
+    });
+    </script>
+
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "master.html" %}
+
+
+{% block body %}
+
+
+
+<section id="cart_items">
+    <div class="container">
+        <div class="breadcrumbs">
+            <ol class="breadcrumb">
+              <li><a href="#">Home</a></li>
+              <li class="active">order</li>
+            </ol>
+        </div>
+        <div class="table-responsive cart_info">
+            <table class="table table-condensed">
+                <thead>
+                    <tr class="cart_menu">
+                        <td class="image">Item</td>
+                        <td class="description"></td>
+                        <td class="price">Price</td>
+                        <td class="quantity">Quantity</td>
+                        <td class="total">Total</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for i in order %}
+                    <tr>
+                        <td class="cart_product">
+                            <a href=""><img src="{{i.image}}" alt=""></a>
+                        </td>
+                        <td class="cart_description">
+                            <h4><a href="{{i.product}}">{{i.name}}</a></h4>
+                           
+                        </td>
+                        <td class="cart_price">
+                            <p>{{i.price}}</p>
+                        </td>
+                        <td class="cart_price">
+                            <div class="cart_quantity_button">
+                               <p>{{i.quantity}}</p>
+                            </div>
+                        </td>
+                        <td class="cart_total">
+                            <p class="cart_total_price">{{i.total}}</p>
+                        </td>
+                        <td class="cart_delete">
+                            <a class="cart_quantity_delete" href=""><i class="fa fa-times"></i></a>
+                        </td>
+                    </tr>
+                    
+                    {% endfor %}
+                    <button class="btn btn-primary" id="rzp-button1">Make Payment</button>	
+                </tbody>
+                
+            </table>
+        </div>
+    </div>
+</section> <!--/#cart_items-->
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "rzp_test_PLuYowOoYOglL6", // Enter the Key ID generated from the Dashboard
+    "amount": '{{payment.amount}}', // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+    "currency": "INR",
+    "name": "nivaan",
+    "description": "Test Transaction",
+    "image": "https://example.com/your_logo",
+    "order_id": "{{payment.id}}", //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+    "handler": function (response){
+
+    	console.log('success')
+    	window.location.href='http://127.0.0.1:8000/success/{{payment.id}}'
+
+       alert(response.razorpay_payment_id);
+         alert(response.razorpay_order_id);
+         alert(response.razorpay_signature);
+    },
+    "prefill": {
+        "name": "chetansoni",
+        "email": "nivaaninfotech@gmail.com",
+        "contact": "9374283619"
+    },
+    "notes": {
+        "address": "Razorpay Corporate Office"
+    },
+    "theme": {
+        "color": "#3399cc"
+    }
+};
+var rzp1 = new Razorpay(options);
+rzp1.on('payment.failed', function (response){
+        alert(response.error.code);
+        alert(response.error.description);
+        alert(response.error.source);
+        alert(response.error.step);
+        alert(response.error.reason);
+        alert(response.error.metadata.order_id);
+        alert(response.error.metadata.payment_id);
+});
+document.getElementById('rzp-button1').onclick = function(e){
+    rzp1.open();
+    e.preventDefault();
+}
+</script>
+
+{% endblock %}
